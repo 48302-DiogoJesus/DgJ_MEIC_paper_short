@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex paper_short"] 1763397059.35268 "paper_short.aux" "paper_short.bbl" "paper_short" 1763397077.67469 0
+["bibtex paper_short"] 1763399093.79267 "paper_short.aux" "paper_short.bbl" "paper_short" 1763399131.02496 0
   "./references.bib" 1763041288 26804 3cd5739f01c8c35634eaa1bd039d945d ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst" 1440622569 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "paper_short.aux" 1763397076 8301 7acea84367f91f47c5f6ea4e09cfe171 "pdflatex"
+  "paper_short.aux" 1763399129 7316 3c396270f456b1b4a199083cc87a8a9c "pdflatex"
   (generated)
   "paper_short.bbl"
   "paper_short.blg"
   (rewritten before read)
-["pdflatex"] 1763397075.04302 "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" "paper_short.pdf" "paper_short" 1763397077.6754 0
+["pdflatex"] 1763399128.42675 "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" "paper_short.pdf" "paper_short" 1763399131.02588 0
   "C:/Users/dijes/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1759398184 82507 a9eef8696c92627b87e9975edea03b2a ""
   "C:/Users/dijes/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1757504112 24225046 38d4591ba2ff146cd60fb2b4577dd929 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc" 1458473887 4993 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -18,6 +18,7 @@
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/courier/pcrro7t.tfm" 1136765053 1116 3b5422ca7b3feeb8bd20316af67485c1 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/courier/pcrro8r.tfm" 1136765053 1544 4fb84cf2931ec523c2c6a08d939088ba ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmb7t.tfm" 1136772254 2172 fd0c924230362ff848a33632ed45dc23 ""
+  "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmb8c.tfm" 1136772254 1340 d2f6275bc4fa3f07e3bc50aae2c71eab ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmb8r.tfm" 1136772254 4524 6bce29db5bc272ba5f332261583fee9c ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmbi7t.tfm" 1136772254 2228 e564491c42a4540b5ebb710a75ff306c ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmbi8r.tfm" 1136772254 4480 10409ed8bab5aea9ec9a78028b763919 ""
@@ -26,7 +27,6 @@
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmr8r.tfm" 1136772254 4408 25b74d011a4c66b7f212c0cc3c90061b ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmrc7t.tfm" 1136772254 2680 312a2d12b1f1df8ee0212e7ba1962402 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmri7t.tfm" 1136772254 2288 f478fc8fed18759effb59f3dad7f3084 ""
-  "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmri8c.tfm" 1136772254 1428 3f135d3346fb7bfe71989ef2e19a9f01 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmri8r.tfm" 1136772254 4640 532ca3305aad10cc01d769f3f91f1029 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1233951848 1004 54797486969f23fa377b128694d548df ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1233951848 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -59,12 +59,12 @@
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/courier/pcrr7t.vf" 1136765053 1344 6ff472164bf9de0fb2e864b28ac156d9 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/courier/pcrro7t.vf" 1136765053 1348 83f3fb6f885de67cb91aba9ac0b7d8ac ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmb7t.vf" 1136772254 1372 788387fea833ef5963f4c5bffe33eb89 ""
+  "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmb8c.vf" 1136772254 3556 f148a8ed6ef01fed553027171e4f9b22 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmbi7t.vf" 1136772254 1384 6ac0f8b839230f5d9389287365b243c0 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmr7t.vf" 1136772254 1380 0ea3a3370054be6da6acd929ec569f06 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmr8c.vf" 1136772254 3556 8a9a6dcbcd146ef985683f677f4758a6 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmrc7t.vf" 1136772254 1948 7330aeef3af211edff3b35fb2c12a0fd ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmri7t.vf" 1136772254 1384 a9d8adaf491ce34e5fba99dc7bbe5f39 ""
-  "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/vf/adobe/times/ptmri8c.vf" 1136772254 3564 2068501a2226e54ce367edd5b047e424 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/context/base/mkii/supp-pdf.mkii" 1580390158 71627 94eb9990bed73c364d7f53f960cc8c5b ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/00miktex/epstopdf-sys.cfg" 1616067285 584 2a1075dd71571459f59146da9f7502ad ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/algorithmicx/algorithmicx.sty" 1114635600 26750 ce139c05a983e19ddca355b43e29c395 ""
@@ -105,7 +105,7 @@
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1700127522 55487 80a65caedd3722f4c20a14a69e785d8f ""
   "IEEEtran.cls" 1758995741 281957 5b2e4fa15b0f7eabb840ebf67df4c0f7 ""
-  "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" 1763397073 82096 784b77dcb329dc39ab8e902a206ef063 ""
+  "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" 1763399127 84648 f1881c5a04183b964ac1a2ecc5cb2d38 ""
   "figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png" 1760361430 86482 d4430a984ff36ffc5beac1ea745e45ba ""
   "figures/eval/2_metrics/makespan dist.png" 1760282131 55407 e1c1063b0063e61c6eea48ccd780e019 ""
   "figures/eval/3_opts/time breakdown.png" 1760360542 38847 95b7005097c5ffd670c3a7da143818eb ""
@@ -113,9 +113,9 @@
   "figures/eval/4_res_usage/resources compare.png" 1760359369 44186 d7d2396ac5d0f9d7fcbac297ece08450 ""
   "figures/solution_distributedarchintegrated.png" 1763395520 172084 b3c2f67fc5b43a67bb969a14a73b6489 ""
   "figures/solution_workflowinstanceexample.png" 1763038680 146989 0892efe428e3ff909eaaaaa67b774e9e ""
-  "paper_short.aux" 1763397076 8301 7acea84367f91f47c5f6ea4e09cfe171 "pdflatex"
-  "paper_short.bbl" 1763397059 8329 49401bd847a4f4c39cc77b10267db9b0 "bibtex paper_short"
-  "paper_short.tex" 1763397073 82096 784b77dcb329dc39ab8e902a206ef063 ""
+  "paper_short.aux" 1763399129 7316 3c396270f456b1b4a199083cc87a8a9c "pdflatex"
+  "paper_short.bbl" 1763399094 8329 49401bd847a4f4c39cc77b10267db9b0 "bibtex paper_short"
+  "paper_short.tex" 1763399127 84648 f1881c5a04183b964ac1a2ecc5cb2d38 ""
   (generated)
   "paper_short.aux"
   "paper_short.log"
