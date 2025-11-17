@@ -1,6 +1,6 @@
 This is BibTeX, Version 0.99d
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
-The top-level auxiliary file: main.aux
+The top-level auxiliary file: paper_short.aux
 Reallocating 'name_of_file' (item size: 1) to 9 items.
 The style file: IEEEtran.bst
 Reallocating 'name_of_file' (item size: 1) to 11 items.
@@ -16,45 +16,45 @@ Database file #1: references.bib
 Warning--empty booktitle in mapreduce
 
 Done.
-You've used 32 entries,
+You've used 28 entries,
             4087 wiz_defined-function locations,
-            982 strings with 13181 characters,
-and the built_in function-call counts, 20546 in all, are:
-= -- 1509
-> -- 531
-< -- 133
-+ -- 290
-- -- 99
-* -- 920
-:= -- 2977
-add.period$ -- 55
-call.type$ -- 32
-change.case$ -- 32
-chr.to.int$ -- 312
-cite$ -- 33
-duplicate$ -- 1524
-empty$ -- 1801
-format.name$ -- 116
-if$ -- 4809
+            959 strings with 12187 characters,
+and the built_in function-call counts, 17508 in all, are:
+= -- 1286
+> -- 410
+< -- 114
++ -- 228
+- -- 73
+* -- 769
+:= -- 2530
+add.period$ -- 48
+call.type$ -- 28
+change.case$ -- 28
+chr.to.int$ -- 273
+cite$ -- 29
+duplicate$ -- 1306
+empty$ -- 1576
+format.name$ -- 87
+if$ -- 4110
 int.to.chr$ -- 0
-int.to.str$ -- 32
-missing$ -- 310
-newline$ -- 161
-num.names$ -- 18
-pop$ -- 878
+int.to.str$ -- 28
+missing$ -- 260
+newline$ -- 145
+num.names$ -- 15
+pop$ -- 749
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 1556
+skip$ -- 1334
 stack$ -- 0
-substring$ -- 774
-swap$ -- 1138
-text.length$ -- 29
+substring$ -- 681
+swap$ -- 961
+text.length$ -- 23
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 32
+type$ -- 28
 warning$ -- 1
-while$ -- 74
-width$ -- 34
-write$ -- 328
+while$ -- 63
+width$ -- 30
+write$ -- 287
 (There was 1 warning)

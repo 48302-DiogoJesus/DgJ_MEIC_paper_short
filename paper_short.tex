@@ -45,9 +45,9 @@ diogofjesus@inesc-id.pt}}
 \maketitle
 
 \begin{abstract}
-Serverless computing has become a suitable cloud paradigm for many applications, prized for its operational ease, automatic scalability, and fine-grained pay-per-use pricing model. However, executing workflows, which are compositions of multiple tasks, in Function-as-a-Service (FaaS) environments remains inefficient. This inefficiency arises from the stateless nature of functions, which forces excessive use of external services for intermediate data handling and inter-function communication.
+Serverless computing offers operational simplicity and automatic scalability, but executing multi-task workflows in Function-as-a-Service (FaaS) environments remains inefficient due to stateless functions and heavy reliance on external storage.
 
-In this document, we introduce an adaptive decentralized DAG engine that leverages historical metadata to plan and influence task scheduling. Our solution encompasses metadata management, static workflow planning, and a worker-level scheduling strategy designed to drive workflow execution with minimal synchronization. We compare our system against WUKONG, a state-of-the-art decentralized serverless DAG engine. Our evaluation shows that our most resource-efficient planner reduces workflow execution time by \textbf{12.6\%} and simultaneously lowers resource consumption by \textbf{36\%} compared to the optimized WUKONG scheduling approach. For users prioritizing speed over cost, our fastest planner (Non-Uniform optimized) achieves a \textbf{57.5\%} reduction in makespan compared to our most resource-efficient planner (Uniform), but this performance gain requires a \textbf{114\%} increase in resource consumption.
+We present an adaptive decentralized DAG engine that uses historical metadata to guide task scheduling, combining metadata management, static workflow planning, and low-synchronization worker-level scheduling. Compared to WUKONG, a state-of-the-art decentralized serverless DAG engine, our most resource-efficient planner reduces execution time by \textbf{12.6\%} and resource consumption by \textbf{36\%}. For users prioritizing speed, our fastest planner achieves a \textbf{57.5\%} shorter makespan at the cost of a \textbf{114\%} increase in resource usage.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -57,26 +57,19 @@ Cloud Computing, Serverless, FaaS, Serverless Workflows, DAG, Metadata, Workflow
 \section{Introduction}
 \label{s:introduction}
 
-Function-as-a-Service (FaaS) represents a serverless cloud computing paradigm that simplifies application deployment by abstracting away infrastructure management. It provides automatic, elastic scalability (potentially without limit) along with a fine-grained, pay-per-use pricing model. This has led to its widespread adoption for event-driven systems, microservices, and web services on platforms like AWS Lambda\cite{aws_lambda}, Azure Functions\cite{azure_functions}, and Google Cloud Functions\cite{google_cloud_run_functions}. These applications typically benefit the most from FaaS because they are lightweight, stateless, and characterized by highly variable or unpredictable workloads, allowing them to leverage serverless platforms' on-demand scalability and cost-efficiency.
+Function-as-a-Service (FaaS) simplifies application deployment by abstracting infrastructure management and providing automatic, fine-grained scalability with pay-per-use pricing. These advantages have driven its adoption for event-driven systems and lightweight microservices on platforms such as AWS Lambda~\cite{aws_lambda}, Azure Functions~\cite{azure_functions}, and Google Cloud Run Functions~\cite{google_cloud_run_functions}. Recently, FaaS has also been used to execute complex scientific and data-processing workflows, typically represented as Directed Acyclic Graphs (DAGs). However, running such workflows efficiently on serverless platforms remains challenging.
 
-This paradigm is also increasingly used to execute complex scientific and data processing workflows, such as the Cybershake~\cite{cybershake_workflow} seismic hazard analysis or Montage~\cite{montage_astronomy}, an astronomy image mosaicking workflow. These applications are structured as workflows, usually represented as Directed Acyclic Graphs (DAGs) of interdependent tasks. However, efficiently executing these complex workflows on serverless platforms remains a significant challenge. 
+Serverless environments introduce cold-start latency, lack direct inter-function communication, and often require external services for intermediate data exchange. Platform-specific workflow languages restrict portability, while the stateless and opaque execution model complicates resource optimization. Existing solutions, including stateful serverless services, extended FaaS runtimes, and workflow-level schedulers, partially address these issues but still suffer from two key limitations: (1) \textit{one-step scheduling}, which considers only the current task rather than the full workflow context, and (2) \textit{uniform resource allocation}, which is inefficient when tasks vary in computational or memory demands. Moreover, no prior work leverages historical execution metadata to inform scheduling decisions across an entire workflow.
 
-Despite their advantages, serverless platforms present several limitations that complicate the execution of complex workflows. Since these platforms allow scaling down to zero resources to save costs, they can also introduce unpredictable latency, known as \textit{cold starts}~\cite{cold_starts_surey}, particularly for short-lived functions, affecting overall workflow performance. The lack of \textit{direct inter-function communication}~\cite{serverless_computing_drawbacks_survey_rw1} means that tasks often have to rely on external services, such as message brokers or databases to exchange intermediate data, which can increase overhead and reduce efficiency. Interoperability between platforms is further limited by the use of platform-specific workflow definition languages, which restricts the portability of workflows across different serverless environments. Additionally, while statelessness simplifies scaling and management, it can introduce overhead and complexity for applications that require continuity or coordination across multiple function invocations. Finally, developers have limited control over the underlying infrastructure, restricting the ability to optimize resource usage or tune performance for specific workloads.
+This motivates our central research question: given knowledge of workflow structure and historical task behavior, can we make globally informed scheduling decisions that minimize makespan and maximize resource efficiency in a FaaS environment?
 
-Several solutions have emerged to address the limitations of serverless platforms. Stateful functions (e.g., AWS Step Functions\cite{aws_step_functions}, Azure Durable Functions\cite{azure_durable_functions}, and Google Cloud Workflows\cite{google_cloud_workflows}) expand the range of applications that can run on serverless platforms by maintaining state across multiple function invocations, coordinating complex workflows, and providing built-in fault tolerance. Other approaches tackle limitations at the runtime level, proposing extensions to FaaS platforms (e.g., Faa\$T~\cite{faast_caching}, Palette~\cite{palette_load_balancing}, Lambdata~\cite{lambdata_intents}) or entirely new serverless architectures (e.g., Apache OpenWhisk~\cite{open_whisk}). Finally, some workflow-focused solutions (e.g., WUKONG~\cite{wukong_2}, Unum~\cite{unum_decentralized_orchestrator}, DEWEv3~\cite{dewe_v3}) employ scheduling strategies and workflow-level optimizations on unmodified FaaS platforms to enhance efficiency, primarily by improving \textit{data locality}, which brings computation closer to the data and minimizes reliance on external services for data exchange and synchronization.
+To answer this, we propose an adaptive decentralized serverless workflow execution engine that uses historical metadata to generate informed task allocation plans executed cooperatively by FaaS workers. This approach reduces reliance on external storage for intermediate data and avoids the inefficiencies of homogeneous worker configurations.
 
-
-These workflow-focused approaches, however, often use uniform resources for workers and rely on \textit{“one-step scheduling”}, making decisions based solely on the immediate workflow stage without considering the broader context or the downstream effects of their decisions. Other solutions often use homogeneous worker configurations, which can lead to an inefficient use of resources when tasks have diverse computational or memory requirements. Furthermore, existing heuristic-driven approaches can be inefficient in many scenarios because they provide no mechanism for tailoring worker resource allocations to the specific requirements of individual tasks. This often leads to a suboptimal trade-off between data locality and resource contention. Moreover, we found no prior work that leverages metadata or historical metrics to inform scheduling decisions across an entire serverless workflow.  
-
-This limitation motivates the central research question of this work: if we have knowledge of the computation steps, collect sufficient metrics on their behavior, and understand how they are composed to form the full workflow, can we make smarter scheduling decisions that \textbf{minimize makespan} and \textbf{maximize resource efficiency} in a FaaS environment?  
-
-To answer this research question, we propose an adaptive decentralized serverless workflow execution engine that leverages historical metadata from previous workflow runs to generate informed task allocation plans, which are then executed by FaaS workers in a choreographed manner, without needing a central scheduler. By relying on such planning, our approach aims to minimize the usage of external cloud storage services, which are often employed by similar solutions for intermediate data exchange and synchronization, while also avoiding the inefficiencies of homogeneous worker resource allocations.
-
-The main contributions of this work are as follows:
+The key contributions of this work are:
 \begin{itemize}
-    \item Analysis of the serverless workflow orchestration landscape;
-    \item Propose an adaptive decentralized serverless workflow execution engine that overcomes the "one-step scheduling" and uniform-resource limitations of existing workflow-focused solutions by leveraging historical metadata to generate informed execution plans;
-    \item Demonstrate how incorporating historical execution data can be used to improve task allocation (balancing locality and resource contention), reducing usage of external cloud storage services and enhancing overall workflow efficiency on FaaS platforms.
+    \item An analysis of current serverless workflow orchestration approaches and their limitations;
+    \item A decentralized execution engine that overcomes one-step scheduling and uniform-resource constraints by using historical metadata to generate workflow-wide execution plans;
+    \item Evaluation of our solution, demonstrating the benefits of using historical execution data to improve task placement, reduce external storage usage, and enhance overall workflow efficiency on FaaS platforms.
 \end{itemize}
 
 % ------------------------------------------------ %
@@ -89,18 +82,16 @@ As we have stated, most existing serverless schedulers employ an approach where 
 \subsection{Workflow Definition Language}
 \label{ss:workflow_definition_language}
 
-We will now present our workflow engine that transforms ordinary Python functions into parallelizable tasks, automatically managing dependencies and execution through an intuitive decorator-based API. It is inspired by WUKONG, Dask and Airflow's way of expressing workflows: the user can create workflows by composing individual Python functions, as shown in Listing \ref{lst:dag_lang_example}. In this example, we define two tasks, \texttt{task\_a} and \texttt{task\_b}, and then compose them into a DAG by passing their results as arguments to the next task. The resulting workflow structure is illustrated in Figure \ref{fig:dag_lang_example}.
+We will now present our workflow language that transforms ordinary Python functions into parallelizable tasks, automatically managing dependencies and execution through an intuitive decorator-based API. It is inspired by WUKONG, Dask and Airflow: the user creates workflows by composing individual Python functions, as shown in Listing \ref{lst:dag_lang_code_example}. In this example, we define two tasks, \texttt{task\_a} and \texttt{task\_b}, and then compose them into a workflow by passing their results as arguments to the next task.
 
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, breaklines=true, caption=DAG definition example, label=lst:dag_lang_example]
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, breaklines=true, caption=DAG definition example, label=lst:dag_lang_code_example]
 # 1) Task definition
 @DAGTask
 def task_a(a: int) -> int:
-    # ... user code logic ...
     return a + 1
 
 @DAGTask(forced_optimizations=[PreLoadOptimization()])
 def task_b(*args: int) -> int:
-    # ... user code logic ...
     return sum(args)
 
 # 2) Task composition (DAG/Workflow)
@@ -108,35 +99,30 @@ a1 = task_a(10)
 a2 = task_a(a1)
 a3 = task_a(a1)
 b1 = task_b(a2, a3)
-a4 = task_a(b1)
+
+# 3) Workflow execution
+b1.compute(storage_configs, planner, planner_config)
 \end{lstlisting}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\columnwidth]{figures/dag_lang_example.png}
-    \caption{Simple DAG example}
-    \label{fig:dag_lang_example}
-\end{figure}
+While this example passes data directly, passing storage references (e.g., cloud object storage URLs) as function arguments is a common pattern in serverless workflows that is not supported by our solution. This limitation could be addressed through \textbf{code instrumentation}, wherein storage access APIs would be intercepted to record relevant metrics.
 
-It is important to note that while this example passes data directly, passing storage references (e.g., cloud object storage URLs) as function arguments is a common pattern in serverless workflows that is not supported by our solution. In future iterations, this limitation could be addressed through \textbf{code instrumentation}, wherein storage access APIs would be intercepted to record metrics such as the volume of data transferred and the corresponding I/O latency.
+When \texttt{task\_a(10)} is invoked, it doesn't actually run the user code. It instead creates a representation of the task, which can be passed as argument to other tasks. Workflow planning and execution occur only when \texttt{.compute()} is called on the final sink task (\texttt{b1}) (line 19), at which point the system backtracks through task dependencies to construct a DAG representation of the entire workflow.
 
-When \texttt{task\_a(10)} is invoked, it doesn't actually run the user code. It instead creates a representation of the task, which can be passed as argument to other tasks. The workflow planning and execution only happens once \texttt{.compute()} is called on the last/sink task (\texttt{a4}), as shown in Listing~\ref{lst:setup_and_launch_workflow_execution}. When \texttt{compute()} is called, a DAG representation of the entire workflow structure is created by backtracking the task dependencies.
-
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, breaklines=true, caption=Setting up and launching workflow execution, label=lst:setup_and_launch_workflow_execution]
-result = a4.compute(
-    dag_name="simpledag", 
-    config=Worker.Config(
-        faas_gateway_address=...,
-        intermediate_storage_config=(ip, port, password),
-        metrics_storage_config=(ip, port, password),
-        planner_config=UniformPlanner.Config(
-            sla=sla,
-            worker_resource_configuration=TaskWorkerResourceConfiguration(cpus=3, memory_mb=512),
-            optimizations=[PreLoadOptimization, PreWarmOptimization]
-        )
-    )
-)
-\end{lstlisting}
+%\begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, breaklines=true, caption=Setting up and launching workflow execution, label=lst:setup_and_launch_workflow_execution]
+%result = b1.compute(
+%    dag_name="simpledag", 
+%    config=Worker.Config(
+%        faas_gateway_address=...,
+%        intermediate_storage_config=(ip, port, password),
+%        metrics_storage_config=(ip, port, password),
+%        planner_config=UniformPlanner.Config(
+%            sla=sla,
+%            worker_resource_configuration=TaskWorkerResourceConfiguration(cpus=3, memory_mb=512),
+%            optimizations=[PreLoadOptimization, PreWarmOptimization]
+%        )
+%    )
+%)
+%\end{lstlisting}
 
 One limitation of our DAG definition approach is that it doesn't support "dynamic fan-outs" (e.g., creating a variable number of tasks depending on the result of another task) on a single workflow. This is a powerful and expressive feature, but that is seldom supported in other DAG definition languages (e.g., Dask~\cite{dask_python}, WUKONG~\cite{wukong_2}, Unum~\cite{unum_decentralized_orchestrator}, Oozie~\cite{apache_oozie} do not support it). These languages require the user to split the workflow into multiple workflows, one for each \textit{dynamic fan-out}: one workflow runs up to the task that generates a list of results, while a second workflow starts with a number of tasks that depends on the size or contents of that list. 
 
@@ -154,7 +140,7 @@ The following sections should provide a deeper understanding of each layer as we
 
 \begin{figure*}[h]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/solution_distributedarchintegrated.png}
+  \includegraphics[width=0.7\textwidth]{figures/solution_distributedarchintegrated.png}
   \caption{Solution Architecture}
   \label{fig:solution_architecture}
 \end{figure*}
@@ -179,27 +165,28 @@ Next, we will go through the \textbf{three} layers that compose our solution: \t
 \label{ss:metadata_management}
 The goal of the \textbf{Metadata Management} layer is to provide accurate task-wise predictions to help the planner algorithm chosen by the user make better decisions. To achieve this, while the workflow is running, we collect metrics about each task. Some of these metrics are: task execution time, data transfer size and time, task input and output sizes, and worker startup time. 
 
-Storing these metrics enables us to provide a prediction API, shown in Listing~\ref{lst:task_predictions_api}. To improve accuracy, metrics are kept separate for each workflow meaning that, even if two workflows use the same function or task code, their metrics are stored independently. This design choice reflects our assumption that different workflows have different characteristics and may have different execution patterns. Metrics are batched and uploaded when the worker shuts down, to reduce runtime overhead.
+Storing these metrics enables us to provide a prediction API, which estimates upload/download times, worker startup times (whether it's cold or warm), and function output sizes and execution times. To improve accuracy, metrics are kept separate for each workflow meaning that, even if two workflows use the same function or task code, their metrics are stored independently. This design choice reflects our assumption that different workflows have different characteristics and may have different execution patterns. Metrics are batched and uploaded when the worker shuts down, to reduce runtime overhead.
 
 The prediction methods take an additional parameter, \texttt{SLA} (Service-level Agreement), which is specified by the user and influences the selection of prediction samples. For example, \texttt{SLA=Percentile(50)} will use the median of the historical samples, whereas \texttt{SLA=Percentile(80)} will return a more conservative estimate. By allowing the user to control this parameter, the API can provide predictions that are tailored to different performance requirements.
 
-\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, columns=fullflexible, breaklines=true, caption=Task Predictions API, label=lst:task_predictions_api]
-class PredictionsProvider:
-    def predict_output_size(function_name, input_size, sla) -> int
+% \begin{lstlisting}[basicstyle=\ttfamily\scriptsize, columns=fullflexible, breaklines=true, caption=Task Predictions API, label=lst:task_predictions_api]
+% class PredictionsProvider:
+%     def predict_output_size(function_name, input_size, sla) -> int
 
-    def predict_worker_startup_time(state: 'cold' | 'warm', resource_config, sla) -> float
+%     def predict_worker_startup_time(state: 'cold' | 'warm', resource_config, sla) -> float
 
-    def predict_data_transfer_time(data_size_bytes, resource_config, sla) -> float
+%     def predict_data_transfer_time(data_size_bytes, resource_config, sla) -> float
 
-    def predict_execution_time(task_name, input_size, resource_config, sla) -> float
-\end{lstlisting}
+%     def predict_execution_time(task_name, input_size, resource_config, sla) -> float
+% \end{lstlisting}
+
 In addition, metrics such as worker startup time, data transfer time, and task execution time are tied to the specific worker resource configuration. To account for this, our prediction method follows two paths. If we have enough historical samples for the same resource configuration, we use only those. Otherwise, we fall back to a normalization strategy: we adjust samples from other memory configurations to a baseline, use those to estimate execution time, and then rescale the result back to the target configuration. 
 
-After filtering samples, we use an algorithm that selects a limited number of the most relevant samples for each prediction. This algorithm works by gradually widening a tolerance window around the reference value until it finds enough nearby samples. Within each window, it balances samples that are smaller, larger, or exactly equal to the reference, giving preference to the closest ones. If there still aren't enough candidates, it falls back to simply picking the nearest available samples overall. This way, the algorithm adapts to the data while keeping the selection both relevant and limited in size.
+% After filtering samples, we use an algorithm that selects a limited number of the most relevant samples for each prediction. This algorithm works by gradually widening a tolerance window around the reference value until it finds enough nearby samples. Within each window, it balances samples that are smaller, larger, or exactly equal to the reference, giving preference to the closest ones. If there still aren't enough candidates, it falls back to simply picking the nearest available samples overall. This way, the algorithm adapts to the data while keeping the selection both relevant and limited in size.
 
 \subsection{Static Workflow Planning}
 \label{ss:static_workflow_planning}
-This layer executes on the client, and it receives the workflow representation and a workflow planning algorithm chosen by the user (as shown in Listing \ref{lst:setup_and_launch_workflow_execution}). Its job is to run the planning algorithm, providing it access to the workflow DAG and predictions exposed by the Metadata Management layer (Section \ref{ss:metadata_management}).
+This layer executes on the client, and it receives the workflow representation and a workflow planning algorithm chosen by the user. Its job is to run the planning algorithm, providing it access to the workflow DAG and predictions exposed by the Metadata Management layer (Section \ref{ss:metadata_management}).
 
 Planners can run \textit{workflow simulations} based on the predictions, allowing them to experiment with different resource configurations for different tasks and different task co-location strategies. Additionally, they can apply different user-selected optimizations. The accuracy of these simulations depends on the accuracy of the predictions exposed by the \textit{Predictions API}.
 
@@ -216,7 +203,7 @@ Users can select from three provided planners or implement their own planner by 
 \begin{algorithm}
     \caption{Worker Assignment Algorithm (used by Uniform and Non-Uniform planners)}
     \label{alg:worker_assignment}
-    \small
+    \scriptsize
     \begin{algorithmic}[1]
     \Require $nodes$, $predictions$, $MAX\_CLUSTERING$
     \State $assigned \gets \emptyset$
@@ -252,7 +239,7 @@ Both the \textbf{Uniform} and \textbf{Non-Uniform} planners follow a two-phase a
 \begin{algorithm}
     \caption{AssignGroup Procedure}
     \label{alg:assign_group}
-    \small
+    \scriptsize
     \begin{algorithmic}[1]
     \Function{AssignGroup}{$up\_worker$, $tasks$}
         \If{$tasks = \emptyset$}
@@ -303,98 +290,88 @@ Both the \textbf{Uniform} and \textbf{Non-Uniform} planners follow a two-phase a
     \end{algorithmic}
 \end{algorithm}
 
-After Worker ID assignment, the \textbf{Non-Uniform} planner runs an additional algorithm, shown in Algorithm \ref{alg:resource_downgrading}, that attempts to downgrade resources of workers \textit{outside the critical path} as much as possible without introducing a new critical path, by iteratively simulating the global effect of downgrading resources of workers \textit{outside the critical path} with different configurations.
+After Worker ID assignment, the \textbf{Non-Uniform} planner runs an additional algorithm that attempts to downgrade resources of workers \textit{outside the critical path} as much as possible without introducing a new critical path, by iteratively simulating the global effect of downgrading resources of workers \textit{outside the critical path} with different configurations.
 
-\begin{algorithm}
-    \caption{Resource Downgrading Algorithm (used by Non-Uniform planner)}
-    \label{alg:resource_downgrading}
-    \small
-    \begin{algorithmic}[1]
-    \Require $dag$, $nodes$, $critical\_path\_ids$, $original\_cp\_time$, $configs$
-    \State $workers\_outside \gets \emptyset$
+% \begin{algorithm}
+%     \caption{Resource Downgrading Algorithm (used by Non-Uniform planner)}
+%     \label{alg:resource_downgrading}
+%     \scriptsize
+%     \begin{algorithmic}[1]
+%     \Require $dag$, $nodes$, $critical\_path\_ids$, $original\_cp\_time$, $configs$
+%     \State $workers\_outside \gets \emptyset$
     
-    \Statex
-    \State \Comment{1) Identify workers outside the critical path}
-    \ForAll{$n \in nodes$} \Comment{nodes are topologically sorted}
-        \State $wid \gets n.worker\_id$
-        \If{$n.id \notin critical\_path\_ids \land \forall cp \in dag.cp\_nodes: wid \neq cp.worker\_id$}
-            \State $workers\_outside \gets workers\_outside \cup \{wid\}$
-        \EndIf
-    \EndFor
+%     \Statex
+%     \State \Comment{1) Identify workers outside the critical path}
+%     \ForAll{$n \in nodes$} \Comment{nodes are topologically sorted}
+%         \State $wid \gets n.worker\_id$
+%         \If{$n.id \notin critical\_path\_ids \land \forall cp \in dag.cp\_nodes: wid \neq cp.worker\_id$}
+%             \State $workers\_outside \gets workers\_outside \cup \{wid\}$
+%         \EndIf
+%     \EndFor
     
-    \State $nodes\_outside\_cp \gets \{n \in nodes \mid n.id \notin critical\_path\_ids\}$
+%     \State $nodes\_outside\_cp \gets \{n \in nodes \mid n.id \notin critical\_path\_ids\}$
     
-    \Statex
-    \State \Comment{2) Attempt downgrade for each worker outside critical path}
-    \ForAll{$wid \in workers\_outside$}
-        \State $last\_acceptable_\_rc \gets \{n.id: n.config \mid n \in nodes\_outside\_cp \land n.worker\_id = wid\}$
+%     \Statex
+%     \State \Comment{2) Attempt downgrade for each worker outside critical path}
+%     \ForAll{$wid \in workers\_outside$}
+%         \State $last\_acceptable_\_rc \gets \{n.id: n.config \mid n \in nodes\_outside\_cp \land n.worker\_id = wid\}$
         
-        \Statex
-        \State \Comment{Iterate through weaker configurations (skip best)}
-        \For{$i \gets 1$ \textbf{to} $|configs| - 1$}
-            \State $trial \gets configs[i].\textsc{Clone}(wid)$
+%         \Statex
+%         \State \Comment{Iterate through weaker configurations (skip best)}
+%         \For{$i \gets 1$ \textbf{to} $|configs| - 1$}
+%             \State $trial \gets configs[i].\textsc{Clone}(wid)$
             
-            \Statex
-            \State \Comment{Apply trial configuration to all nodes of this worker}
-            \ForAll{$n \in nodes\_outside\_cp$}
-                \If{$n.worker\_id = wid$}
-                    \State $n.config \gets trial$
-                \EndIf
-            \EndFor
+%             \Statex
+%             \State \Comment{Apply trial configuration to all nodes of this worker}
+%             \ForAll{$n \in nodes\_outside\_cp$}
+%                 \If{$n.worker\_id = wid$}
+%                     \State $n.config \gets trial$
+%                 \EndIf
+%             \EndFor
             
-            \Statex
-            \State \Comment{Recompute workflow timing with predictions}
-            \State $cp\_time \gets$ \Call{SimulateCriticalPathTime}{$dag$}
+%             \Statex
+%             \State \Comment{Recompute workflow timing with predictions}
+%             \State $cp\_time \gets$ \Call{SimulateCriticalPathTime}{$dag$}
             
-            \Statex
-            \If{$cp\_time = original\_cp\_time$}
-                \State \Comment{Good Downgrade}
-                \ForAll{$n \in nodes\_outside\_cp$}
-                    \If{$n.worker\_id = wid$}
-                        \State $last\_acceptable\_rc[n.id] \gets n.config$
-                    \EndIf
-                \EndFor
-            \Else
-                \State \Comment{Bad Downgrade, revert}
-                \ForAll{$n \in nodes\_outside\_cp$}
-                    \If{$n.worker\_id = wid$}
-                        \State $n.config \gets last\_acceptable\_rc[n.id]$
-                    \EndIf
-                \EndFor
-                \State \textbf{break} \Comment{move to next worker}
-            \EndIf
-        \EndFor
-    \EndFor
-\end{algorithmic}
-\end{algorithm}
+%             \Statex
+%             \If{$cp\_time = original\_cp\_time$}
+%                 \State \Comment{Good Downgrade}
+%                 \ForAll{$n \in nodes\_outside\_cp$}
+%                     \If{$n.worker\_id = wid$}
+%                         \State $last\_acceptable\_rc[n.id] \gets n.config$
+%                     \EndIf
+%                 \EndFor
+%             \Else
+%                 \State \Comment{Bad Downgrade, revert}
+%                 \ForAll{$n \in nodes\_outside\_cp$}
+%                     \If{$n.worker\_id = wid$}
+%                         \State $n.config \gets last\_acceptable\_rc[n.id]$
+%                     \EndIf
+%                 \EndFor
+%                 \State \textbf{break} \Comment{move to next worker}
+%             \EndIf
+%         \EndFor
+%     \EndFor
+% \end{algorithmic}
+% \end{algorithm}
 
 With the information they have access to, planners can estimate whether it is worthwhile to offload a task to a more powerful worker. This involves weighing the overhead of uploading the input data, waiting for the worker to be provisioned, downloading dependencies, and then executing the task, against the alternative of simply executing the task on the current, less powerful worker.
 
-Aside from their \texttt{worker\_id} and resource assignments, planners can also apply different \textbf{optimizations} to further improve the workflow execution. The optimizations to be used are selected by the user, as shown in Listing \ref{lst:setup_and_launch_workflow_execution}. Similarly to planners, we provide two optimizations: \textbf{pre-warm} and \textbf{pre-load}, but it is also possible to create new optimizations and define how workers should react to them. Now, we will describe the two base optimizations and how they are assigned to tasks:
+Aside from \texttt{worker\_id} and resource assignments, planners can also apply different user-selected \textbf{optimizations} to further improve the workflow execution. We implemented and tested two optimizations, \textbf{pre-warm} and \textbf{pre-load}:
 
 \begin{enumerate}
-\item\textbf{pre-warm}(worker\_config, delay\_s) [Pre-warming Workers]:
-\begin{itemize}
-\item \textit{Interpretation}: Tasks/Nodes with this optimization should perform a special invocation to the FaaS gateway, forcing it to launch a new worker with the specified resource configuration \texttt{worker\_config}. This can be used to warm up workers ahead of time and mask cold start latencies.
-\item \textit{Assignment Logic}: For workers that are predicted to experience a cold start, the algorithm identifies an optimal worker to perform the pre-warming action. It searches for a task whose execution window aligns with a calculated pre-warming interval. This process balances two objectives: ensuring the pre-warmed worker does not go cold before it is required, while also not being warmed too late.
-\item \textit{Integration with Task Handling Logic}: The optimization is bound to the task assigned to the optimal worker and includes a \texttt{delay\_s} parameter. Once the worker starts executing, it spawns a concurrent Python coroutine that waits for the specified delay before sending a special "empty invocation" to the FaaS gateway. This invocation triggers the initialization of a worker with the target resource configuration \texttt{worker\_config}.
-\end{itemize}
+\item \textbf{pre-warm}(worker\_config, delay\_s): This optimization triggers a special invocation to the FaaS gateway to proactively launch a worker with the specified \texttt{worker\_config}, masking cold-start latency. The planner selects a task whose execution window aligns with the ideal pre-warming interval, so the worker is neither initialized too early nor too late.
 
-\item\textbf{pre-load} [Pre-Loading Dependencies]:
-\begin{itemize}
-\item \textit{Interpretation}: Workers assigned to a task with this optimization will proactively download the task's dependencies as soon as they become available. This is achieved by subscribing to completion notifications from the \textit{Metadata Storage} for the task's upstream dependencies. When an upstream task finishes, the worker is notified and can immediately start downloading the result in the background, parallel to other ongoing computations. This strategy aims to reduce data-fetching latency when the task is finally ready to execute, as its inputs may already be present locally;
-\item \textit{Assignment Logic}: The optimization is applied using a simple, single-pass heuristic. The logic iterates through the tasks and assigns the \texttt{pre-load} optimization to tasks that depend on at least two upstream tasks that are assigned to a different worker;
-\item \textit{Integration with Task Handling Logic}: When a task becomes ready, before a worker starts fetching its dependencies, it prevents any new \texttt{pre-loads} from starting, and gathers a list of all ongoing \texttt{pre-loads}. It then fetches all other dependencies from storage and waits for all preloads to complete before executing the task.
-\end{itemize}
+\item \textbf{pre-load}: This optimization allows a worker to proactively download a task's inputs as soon as its upstream dependencies complete, using notifications from the \textit{Metadata Storage}. This optimization is assigned to tasks that depend on two or more upstream tasks executed on different workers.
 \end{enumerate}
 
-Because planners may sometimes lack sufficient information to make optimal decisions about optimization assignments, it is important to not only allow the user to select optimizations at the workflow-level, but also allow them the flexibility to specify optimizations at the \textit{task-level}. An example of this feature is shown in Listing~\ref{lst:dag_lang_example}, where the user explicitly requests that \texttt{task\_b} applies the \textit{pre-load} optimization.
+Because planners may sometimes lack sufficient information to make optimal decisions about optimization assignments, it is important to not only allow the user to select optimizations at the workflow-level, but also allow them the flexibility to specify optimizations at the \textit{task-level}. An example of this feature is shown in Listing~\ref{lst:dag_lang_lst:dag_lang_code_example}, where the user explicitly requests that \texttt{task\_b} applies the \textit{pre-load} optimization.
 
 Once optimizations are assigned, workflow planning is complete, and workers can begin execution. Because planning occurs on the user's machine (i.e., the machine launching the workflow), it is responsible for initiating the workflow by starting the initial workers. From that point onward, workers dynamically invoke additional workers as needed, following a choreographed, decentralized execution model.
 
 \begin{figure*}[h]
     \centering
-    \includegraphics[width=0.65\textwidth]{figures/solution_workflowinstanceexample.png}
+    \includegraphics[width=0.57\textwidth]{figures/solution_workflowinstanceexample.png}
     \caption{Planned Workflow Execution Example}
     \label{fig:planned_workflow_execution_example}
 \end{figure*}
@@ -411,31 +388,32 @@ Since our target execution platform is FaaS, the worker logic is implemented as 
 
 When invoked, a worker receives the workflow structure with the embedded plan and the \texttt{task\_ids} of the tasks it should execute first. Rather than immediately executing the initial tasks, the worker first subscribes to \texttt{TASK\_READY} and \texttt{TASK\_COMPLETED} events for specific tasks. These events are essential both for enabling certain optimizations and for ensuring the worker follows the workflow plan correctly.
 
-\begin{figure*}[h]
-    \centering
-    \includegraphics[width=0.9\textwidth]{figures/choreographed_execution_example.png}
-    \caption{Choreographed Scheduling Example}
-    \label{fig:choreographed_scheduling_example}
-\end{figure*}
+% \begin{figure*}[h]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{figures/choreographed_execution_example.png}
+%     \caption{Choreographed Scheduling Example}
+%     \label{fig:choreographed_scheduling_example}
+% \end{figure*}
 
 After this preparation phase, the worker starts executing its initial tasks concurrently. The logic for executing tasks is the following:
 \begin{enumerate}
     \item \textbf{Gathering Dependencies}: Check which dependencies are missing (not downloaded yet) and download them from storage. Some dependencies might be present in the local representation of the DAG if \texttt{pre-load} was applied, if the same worker executed some of the upstream tasks, or if the worker already downloaded large hardcoded data because previous tasks needed it;
-    \item \textbf{Executing Task}: After gathering all task dependencies (upstream task outputs and hardcoded data), it executes the task's code. Its function code is embedded within the workflow representation so it can be easily executed by the workers, similarly to WUKONG. This enables the worker to remain generic, capable of receiving and executing arbitrary task code (except async functions, since \textit{cloudpickle} can't serialize them). Tasks' code execute on a separate thread, to avoid slowing down or even blocking (e.g., if the task code calls \texttt{time.sleep()}) the main thread, where the other coroutines are running: both task branch execution and other internal coroutines (i.e., Redis pub/sub listener, and delayed \texttt{pre-warm} requests);
-    \item \textbf{Handling Output}: This phase is responsible for evaluating whether it's necessary to upload the task's output to storage and emitting a \texttt{TASK\_COMPLETED} event. A tasks' output is uploaded if there is at least one downstream task assigned to a different worker, or if it's the sink/last task of the workflow;
-    \item \textbf{Updating Dependency Counters}: For each downstream task, the worker performs an \textit{atomic increment and get} operation on a \textit{"Dependency Counter"} (inspired by WUKONG~\cite{wukong_2}) stored in \textit{Metadata Storage}, which tracks how many dependencies of a task have been satisfied. If the counter sees that the value returned is the same as the number of dependencies for a downstream task, the worker emits a \texttt{TASK\_READY} event for that task, signaling other workers or workers that aren't active yet that the task became ready to execute;
-    \item \textbf{Delegating Downstream Tasks}: After updating dependency counters, the worker knows which tasks became \textit{ready}. The worker then consults the execution plan to determine how to proceed for each of those tasks: for tasks assigned to the same worker and with no remaining unfulfilled dependencies, the worker will execute it (one \textit{coroutine} for each task); for tasks assigned to another worker \textbf{that is already active}, a \texttt{TASK\_READY} event is emitted; for tasks assigned to another worker \textbf{that is not active}, this worker launches the target worker, indicating the branches (\textit{immediate task identifiers}) it should execute. Because of the planner validation mentioned in Section ~\ref{ss:static_workflow_planning}, it is possible for a worker to know, at any point in time, whether another worker is already active or not just by looking at the workflow structure and respective plan.
+    \item \textbf{Executing Task}: Execute task code, which is embedded within the workflow representation, similarly to WUKONG. Tasks' code execute on a separate thread, to avoid slowing down or even blocking (e.g., if the task code calls \texttt{time.sleep()}) the main thread, where the other coroutines are running;
+    \item \textbf{Handling Output}: Evaluate whether it's necessary to upload the task's output to storage and emit a \texttt{TASK\_COMPLETED} event. A tasks' output is uploaded if there is at least one downstream task assigned to a different worker, or if it's the last task of the workflow;
+    \item \textbf{Updating Dependency Counters}: For each downstream task, the perform an \textit{atomic increment and get} operation on a \textit{"Dependency Counter"} (inspired by WUKONG~\cite{wukong_2}) stored in \textit{Metadata Storage}, which tracks how many dependencies of a task have been satisfied. If the counter value is the same as the number of dependencies for a downstream task, the worker emits a \texttt{TASK\_READY} event for that task, signaling other workers or workers that aren't active yet that the task became ready to execute;
+    \item \textbf{Delegating Downstream Tasks}: After updating dependency counters, the worker identifies tasks that became \textit{READY} and consults the execution plan. Tasks assigned to itself with no remaining dependencies are executed (one coroutine per task). For tasks assigned to another active worker, a \texttt{TASK\_READY} event is emitted; for tasks assigned to an inactive worker, it launches that worker passing it the task IDs of the branches it should execute. Thanks to planner validation (Section~\ref{ss:static_workflow_planning}), a worker can always determine whether another worker is active by inspecting the workflow plan.
+
 \end{enumerate}
 
 Both \textit{Intermediate Storage} and \textit{Metadata Storage} are implemented in Redis for deployment simplicity. For exchanging events among workers, we use Redis's Pub/Sub~\footnote{\url{https://redis.io/glossary/pub-sub/}}. Such events include \texttt{TASK\_READY} and \texttt{TASK\_COMPLETED}, and are implemented as Pub/Sub channels. 
 
-We will now go over a practical example of how we use these events are used to coordinate decentralized scheduling. Figure~\ref{fig:choreographed_scheduling_example} presents an example of a workflow with four workers (A, B, C, and D) and eight tasks (T1-T8).
+% We will now go over a practical example of how we use these events are used to coordinate decentralized scheduling. Figure~\ref{fig:choreographed_scheduling_example} presents an example of a workflow with four workers (A, B, C, and D) and eight tasks (T1-T8).
 
-In this example, tasks complete in the following order: T1, T2, T3, T4, T5, T6, T7, and T8. The text in the arrows represent the order of actions performed by the worker who executed the task from which the arrow starts, where each action is separated by a semicolon. When T1 finishes, its worker will increment the dependency counter of T5 because it knows, by looking at the workflow representation, that T5 depends on other tasks from another worker. This storage operation returns "1", but T5 has 2 dependencies (T1 and T2) and as such, it isn't READY to execute. Then T1's worker sees T4 and since it's assigned to it, and it doesn't have any other dependencies, it schedules it for execution locally. Lastly T1 will see that T3 doesn't depend on any other tasks, meaning it is also ready for execution and, since it is assigned to another worker (Worker C), it sends a request to the FaaS gateway to launch Worker C, providing the branches it should execute.
+% In this example, tasks complete in the following order: T1, T2, T3, T4, T5, T6, T7, and T8. The text in the arrows represent the order of actions performed by the worker who executed the task from which the arrow starts, where each action is separated by a semicolon. When T1 finishes, its worker will increment the dependency counter of T5 because it knows, by looking at the workflow representation, that T5 depends on other tasks from another worker. This storage operation returns "1", but T5 has 2 dependencies (T1 and T2) and as such, it isn't READY to execute. Then T1's worker sees T4 and since it's assigned to it, and it doesn't have any other dependencies, it schedules it for execution locally. Lastly T1 will see that T3 doesn't depend on any other tasks, meaning it is also ready for execution and, since it is assigned to another worker (Worker C), it sends a request to the FaaS gateway to launch Worker C, providing the branches it should execute.
 
-Then, when T3 finishes execution, its worker will see that T7 depends on external tasks, so it updates the dependency counter of T7 and remains idle waiting for the \texttt{TASK\_READY} event for T7. Later, T4 finishes, realizes that T7 is meant to execute on another worker, increments its dependency counter, realizes all dependencies are met, and emits a \texttt{TASK\_READY} event for T7, to which Worker C will react to by start executing T7. Once T5 finishes execution, it realizes that T6 depends on external tasks, increments its dependency counter, realizes all dependencies are met, and since it's assigned to itself, it schedules it for execution locally.
+% Then, when T3 finishes execution, its worker will see that T7 depends on external tasks, so it updates the dependency counter of T7 and remains idle waiting for the \texttt{TASK\_READY} event for T7. Later, T4 finishes, realizes that T7 is meant to execute on another worker, increments its dependency counter, realizes all dependencies are met, and emits a \texttt{TASK\_READY} event for T7, to which Worker C will react to by start executing T7. Once T5 finishes execution, it realizes that T6 depends on external tasks, increments its dependency counter, realizes all dependencies are met, and since it's assigned to itself, it schedules it for execution locally.
 
-Finally, T6 finishes, increments the dependency counter of T8 (because it has other dependencies), but since it's still missing 1 dependency, it exits. Later, then T7 finishes, it increments the dependency counter of T8 and realizes all dependencies are met and that the worker assigned to T8 (Worker D) isn't active yet, so it makes a request to the FaaS gateway to invoke this worker. Once T8 finishes, it emits a \texttt{TASK\_COMPLETED} event which is received by the client, who then downloads the result from \textit{Intermediate Storage}.
+% Finally, T6 finishes, increments the dependency counter of T8 (because it has other dependencies), but since it's still missing 1 dependency, it exits. Later, then T7 finishes, it increments the dependency counter of T8 and realizes all dependencies are met and that the worker assigned to T8 (Worker D) isn't active yet, so it makes a request to the FaaS gateway to invoke this worker. Once T8 finishes, it emits a \texttt{TASK\_COMPLETED} event which is received by the client, who then downloads the result from \textit{Intermediate Storage}.
 
 A workflow is considered complete once the output of the final (sink) task is available in storage. The worker that uploads this final result is also responsible for cleaning up all intermediate results before shutting down. This worker emits a \texttt{TASK\_COMPLETED} event for the sink task, triggering the client to retrieve the final result from \textit{Intermediate Storage}.
 
@@ -529,7 +507,7 @@ This section summarizes the main evaluation results of our proposed planners, ou
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1.15\columnwidth]{figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png}
+\includegraphics[width=\columnwidth]{figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png}
 \caption{Predictions accuracy across all planners and SLA fulfillment rates}
 \label{fig:predictions_accuracy_by_sla_and_fullfilment}
 \end{figure}
@@ -540,7 +518,7 @@ Figure~\ref{fig:predictions_accuracy_by_sla_and_fullfilment} shows the predictio
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\columnwidth]{figures/eval/2_metrics/makespan dist.png}
+\includegraphics[width=1.05\columnwidth]{figures/eval/2_metrics/makespan dist.png}
 \caption{\textit{Makespan} distribution across all planners}
 \label{fig:makespan_dist}
 \end{figure}
@@ -566,14 +544,14 @@ The optimized \textbf{Non-Uniform} planner achieved the shortest total execution
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\columnwidth]{figures/eval/4_res_usage/makespan compare.png}
+\includegraphics[width=0.9\columnwidth]{figures/eval/4_res_usage/makespan compare.png}
 \caption{\textit{Makespan} comparison}
 \label{fig:makespan_comparison}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\columnwidth]{figures/eval/4_res_usage/resources compare.png}
+\includegraphics[width=0.9\columnwidth]{figures/eval/4_res_usage/resources compare.png}
 \caption{Resource usage comparison}
 \label{fig:resources_comparison}
 \end{figure}
@@ -680,33 +658,33 @@ Finally, broader evaluation (comparing prediction strategies, deploying on comme
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
-\clearpage
-\onecolumn
-\appendix
+% \clearpage
+% \onecolumn
+% \appendix
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.7\linewidth, height=0.7\textheight]{figures/dag_image_gemm.png}
-    \caption{Matrix Multiplication Workflow}
-    \label{fig:matrix_multiplication}
-\end{figure}
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\linewidth, height=0.85\textheight]{figures/dag_image_tree_reduction.png}
-    \caption{Tree Reduction Workflow (Partial)}
-    \label{fig:tree_reduction}
-\end{figure}
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\linewidth, height=0.35\textheight]{figures/dag_image_text_analysis.png}
-    \caption{Text Analysis Workflow (Partial)}
-    \label{fig:text_analysis}
-\end{figure}
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\linewidth, height=0.35\textheight]{figures/dag_image_image_transformer.png}
-    \caption{Image Transformation Workflow (Partial)}
-    \label{fig:image_transformer}
-\end{figure}
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.7\linewidth, height=0.7\textheight]{figures/dag_image_gemm.png}
+%     \caption{Matrix Multiplication Workflow}
+%     \label{fig:matrix_multiplication}
+% \end{figure}
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=\linewidth, height=0.85\textheight]{figures/dag_image_tree_reduction.png}
+%     \caption{Tree Reduction Workflow (Partial)}
+%     \label{fig:tree_reduction}
+% \end{figure}
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=\linewidth, height=0.35\textheight]{figures/dag_image_text_analysis.png}
+%     \caption{Text Analysis Workflow (Partial)}
+%     \label{fig:text_analysis}
+% \end{figure}
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=\linewidth, height=0.35\textheight]{figures/dag_image_image_transformer.png}
+%     \caption{Image Transformation Workflow (Partial)}
+%     \label{fig:image_transformer}
+% \end{figure}
 
 \end{document}
