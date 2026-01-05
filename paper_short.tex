@@ -49,7 +49,7 @@ diogofjesus@inesc-id.pt}}
 \begin{abstract}
 Serverless computing offers operational simplicity and automatic scalability, but executing multi-task workflows in Function-as-a-Service (FaaS) environments remains inefficient due to stateless functions and heavy reliance on external storage.
 
-We present an adaptive decentralized DAG engine that uses historical metadata to guide task scheduling, combining metadata management, static workflow planning, and low-synchronization worker-level scheduling. Compared to WUKONG, a state-of-the-art decentralized serverless DAG engine, our most resource-efficient planner reduces execution time by \textbf{12.6\%} and resource consumption by \textbf{36\%}. For users prioritizing speed, our fastest planner achieves a \textbf{57.5\%} shorter makespan at the cost of a \textbf{114\%} increase in resource usage.
+We present an adaptive decentralized DAG engine that uses historical metadata to guide task scheduling, combining metadata management, static workflow planning, and low-synchronization worker-level scheduling. Compared to WUKONG, a state-of-the-art decentralized serverless DAG engine, our most resource-efficient planner reduces execution time by \textbf{22.6\%} and resource consumption by \textbf{39.3\%}. For users prioritizing speed, our fastest planner achieves a \textbf{24.8\%} shorter makespan compared to the resource-efficient one, at the cost of a \textbf{55.9\%} increase in resource usage.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -459,7 +459,7 @@ To address these questions, we collected a comprehensive set of metrics, includi
 
 \subsection{Experimental Setup}
 
-To evaluate our proposed solution, we deployed the FaaS emulator described in Section~\ref{ss:faas_emulator} on an AMD EPYC 7282 16-Core Processor with 125GiB of RAM, running Ubuntu 22.04.5 LTS. Both \textit{Metadata Storage} and \textit{Intermediate Storage} were deployed as Redis Docker containers. The client, responsible for submitting the workflow and uploading hardcoded dependencies, was also run on the same machine. We added some artificial delay in both storage and gateway interactions to try simulating a more realistic environment. This delay is applied before requests are made, and the value we used was 30ms of round-trip time. This value was chosen based on observations of median latency between AWS Europe data centers in the same region being around 8ms and around 15ms across different data centers~\footnote{\url{https://www.cloudping.co/}}.
+To evaluate our proposed solution, we deployed the FaaS emulator from Section~\ref{ss:faas_emulator} on \textbf{two} machines running Ubuntu 22.04 LTS, each with dual Intel Xeon Gold 5320 CPUs. Experiments ran inside virtual machines (24 cores, 32GB RAM each). Both \textit{Metadata Storage} and \textit{Intermediate Storage} were deployed as Redis Docker containers on one machine, which was also used as the client. Each machine ran a FaaS gateway instance, receiving execution requests and managing local Docker containers.
 
 The workflows used to test our system were the following:
 
@@ -472,7 +472,7 @@ The workflows used to test our system were the following:
 
 We ran our experiments with three different SLAs: 50th percentile (median), 75th percentile, and 90th percentile, and analyzed the fulfillment success rates of each SLA, as well as their prediction accuracy.
 
-To assess our research questions, we implemented and evaluated three core planners: our proposed \textbf{Uniform} and \textbf{Non-Uniform} planners, and a planner replicating \textbf{WUKONG's} scheduling model. For a comprehensive comparison, we tested each planner with and without their respective optimizations enabled (\textit{pre-load/pre-warm} for our planners, and \textit{Task Clustering/Delayed I/O} for WUKONG). Planners using a uniform resource strategy (\textit{Uniform} and \textit{WUKONG} variations) assigned workers with 2GB of memory. The \textit{Non-Uniform} planner could assign more powerful workers from a predefined list of configurations (\textit{2GB, 4GB, and 8GB}). In total, we evaluated six planner variations.
+To assess our research questions, we implemented and evaluated three core planners: our proposed \textbf{Uniform} and \textbf{Non-Uniform} planners, and a planner replicating \textbf{WUKONG's} scheduling model. For a comprehensive comparison, we tested each planner with and without their respective optimizations enabled (\textit{pre-load/pre-warm} for our planners, and \textit{Task Clustering/Delayed I/O} for WUKONG). Planners using a uniform resource strategy (\textit{Uniform} and \textit{WUKONG} variations) assigned workers with 2GB of memory. The \textit{Non-Uniform} planner could assign more powerful workers from a predefined list of configurations (\textit{2GB, 4GB, and 6GB}). In total, we evaluated six planner variations.
 
 The experimental process was automated with a script that iterated through every combination of planner variation, SLA, and workflow. Each unique configuration was executed 10 times to account for performance variability, resulting in 720 total experiments for analysis. Before each run, the environment was reset to ensure that the initial tasks of every workflow would trigger a cold start, ensuring consistency.
 
@@ -489,20 +489,20 @@ This section summarizes the main evaluation results of our proposed planners, ou
 \label{fig:predictions_accuracy_by_sla_and_fullfilment}
 \end{figure}
 
-Figure~\ref{fig:predictions_accuracy_by_sla_and_fullfilment} shows the prediction accuracy and SLA fulfillment rates across all planners (excluding WUKONG, which does not employ predictions). Execution time predictions were highly accurate, with median relative errors below \textbf{9.3\%}, confirming the reliability of our predictive models for workflow planning on a semi-predictable environment. Data transfer time predictions were less precise, with errors around \textbf{35\%}, likely due to their higher variability and network-dependent characteristics. SLA fulfillment rates aligned with expectations: \textbf{41.9-71.5\%} for P50, \textbf{66.7-89.7\%} for P75, and \textbf{86.9-100\%} for P90.
+Figure~\ref{fig:predictions_accuracy_by_sla_and_fullfilment} shows the prediction accuracy and SLA fulfillment rates across all planners (excluding WUKONG, which does not employ predictions). Execution time predictions were highly accurate, with median relative errors below \textbf{17\%}, confirming the reliability of our predictive approach on a semi-predictable environment. Data transfer time predictions were less precise, with errors around \textbf{60\%}, likely due to their higher variability and network-dependent characteristics. SLA fulfillment rates aligned with expectations: \textbf{33-74.9\%} for P50, \textbf{66.9-90.6\%} for P75, and \textbf{84.1-99.7\%} for P90.
 
 \subsection{Execution Performance}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=1.05\columnwidth]{figures/eval/2_metrics/makespan dist.png}
+\includegraphics[width=\columnwidth]{figures/eval/2_metrics/makespan dist.png}
 \caption{\textit{Makespan} distribution across all planners}
 \label{fig:makespan_dist}
 \end{figure}
 
-As shown in Figure~\ref{fig:makespan_dist}, all versions of our planners outperformed both \textbf{WUKONG} implementations in terms of makespan. The non-optimized \textbf{Uniform} planner was \textbf{12.6\% faster} than the optimized version of \textbf{WUKONG}, while the optimized \textbf{Non-Uniform} planner achieved the best overall performance.
+As shown in Figure~\ref{fig:makespan_dist}, all versions of our planners outperformed both \textbf{WUKONG} implementations in terms of makespan. The non-optimized \textbf{Uniform} planner was \textbf{3.37\% faster} than the optimized version of \textbf{WUKONG}, while the optimized \textbf{Non-Uniform} planner achieved the best overall performance, being \textbf{24.84\%} faster than the optimized \textbf{Uniform} planner and \textbf{41.79\%} faster than the optimized version of \textbf{WUKONG}.
 
-The observed gap between optimized and non-optimized versions of the \textbf{Non-Uniform} planner further confirms that our proposed optimizations (\textit{pre-loading} and \textit{pre-warming}) contribute directly to faster task execution and reduced startup overhead. The same improvement was not observed between the baseline and optimized \textbf{Uniform} planners. We attribute this to \textbf{resource contention}: the \textbf{Uniform} planner allocates fewer resources per worker, and the \textit{pre-loading} optimization increases concurrency within a worker, which can inadvertently slow overall execution.
+The observed gap between optimized and non-optimized versions of our planners further confirms that our proposed optimizations (\textit{pre-loading} and \textit{pre-warming}) contribute directly to faster task execution and reduced startup overhead.
 
 \subsection{Optimization Effects}
 
@@ -513,29 +513,27 @@ The observed gap between optimized and non-optimized versions of the \textbf{Non
 \label{fig:time_breakdown_analysis}
 \end{figure}
 
-Figure~\ref{fig:time_breakdown_analysis} highlights the effect of both our scheduling approach that tries to cluster more tasks per worker and our optimizations (\textit{pre-loading} and \textit{pre-warming}). Both optimized planners significantly reduced \textbf{worker startup} and \textbf{dependency waiting} times compared to their base versions and to \textbf{WUKONG}. The use of \textit{pre-warming} minimized cold-start penalties, saving between \textbf{2-6 seconds} on average, while \textit{pre-loading} allowed tasks to start executing earlier by proactively transferring dependencies.
-
-The optimized \textbf{Non-Uniform} planner achieved the shortest total execution time, whereas the optimized \textbf{Uniform} planner maintained higher resource efficiency. This indicates that the system can prioritize either speed or efficiency depending on the selected planner.
+Figure~\ref{fig:time_breakdown_analysis} highlights the effect of our optimizations (\textit{pre-loading} and \textit{pre-warming}). Our \textbf{Non-Uniform} optimized planner reduced both \textbf{worker startup} and \textit{dependency waiting} times compared to its base version and to \textbf{WUKONG}. The same was not observed in the \textbf{Uniform} planner, likely due to resource contention on its less powerful workers. Notably, WUKONG achieved a shorter \textit{dependency waiting} time than our planners by using lower concurrency, but this came at the cost of significantly higher worker startup times. The use of \textit{pre-warming} minimized cold-start penalties, saving between \textbf{5-8 seconds}, while \textit{pre-loading} allowed tasks to start executing earlier by proactively transferring dependencies.
 
 \subsection{Performance vs. Resource Efficiency}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\columnwidth]{figures/eval/4_res_usage/makespan compare.png}
+\includegraphics[width=\columnwidth]{figures/eval/4_res_usage/makespan compare.png}
 \caption{\textit{Makespan} comparison}
 \label{fig:makespan_comparison}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\columnwidth]{figures/eval/4_res_usage/resources compare.png}
+\includegraphics[width=\columnwidth]{figures/eval/4_res_usage/resources compare.png}
 \caption{Resource usage comparison}
 \label{fig:resources_comparison}
 \end{figure}
 
-For context, \textbf{GB-seconds} is a commonly used billing metric in serverless platforms, including AWS Lambda~\footnote{\url{https://aws.amazon.com/lambda/pricing/}}, calculated as the product of allocated memory (GB) and execution duration (seconds). Figures~\ref{fig:makespan_comparison} and~\ref{fig:resources_comparison} summarize the trade-off between execution speed and resource consumption across all tested planners. The optimized \textbf{Non-Uniform} planner achieved a \textbf{53\% faster makespan} and consumed \textbf{45\% less memory} than its non-optimized counterpart, making it the best performer overall. While the optimized Uniform planner is more resource-efficient, consuming \textbf{34.9\%} fewer GB-seconds than its optimized Non-Uniform counterpart, it is also \textbf{152\% slower}.
+For context, \textbf{GB-seconds} is a commonly used billing metric in serverless platforms, including AWS Lambda~\footnote{\url{https://aws.amazon.com/lambda/pricing/}}, calculated as the product of allocated memory (GB) and execution duration (seconds). Figures~\ref{fig:makespan_comparison} and~\ref{fig:resources_comparison} summarize the trade-off between execution speed and resource consumption across all tested planners. The optimized \textbf{Non-Uniform} planner achieved a \textbf{27.02\% faster makespan} and consumed \textbf{18.94\% less resources} than its non-optimized counterpart, making it the best performer overall. The optimized Uniform planner was \textbf{19.86\% faster} than its non-optimized version while consuming \textbf{19.01\%} less resources.
 
-Comparing to \textbf{WUKONG}, both versions were less efficient, with the optimized version only \textbf{2.7\% faster} and \textbf{25\% less resource-intensive} than its baseline, but still \textbf{14.4\% slower} and consuming \textbf{56.2\%} more resources than our \textbf{Uniform} planner.
+Comparing to \textbf{WUKONG}, both versions were less efficient, with the optimized version being \textbf{11.65\% faster} and \textbf{18.78\% less resource-intensive} than its baseline, but still \textbf{3.48\% slower} and consuming \textbf{28.44\%} more resources than our \textbf{Uniform} planner.
 
 \subsection{Summary}
 
@@ -544,6 +542,8 @@ Overall, our results conclusively demonstrate that the proposed \textbf{Uniform}
 The \textbf{Uniform} planner establishes itself as the most cost-effective approach. It not only achieves the lowest median resource usage (in GB-seconds) among all tested configurations but also executes workflows faster than both the baseline and optimized versions of \textbf{WUKONG}. This highlights a key weakness in \textbf{WUKONG}'s scheduling strategy, where its handling of fan-outs leads to excessive worker startup and synchronization overhead, inflating both runtime and resource consumption in most scenarios.
 
 For use cases prioritizing maximum speed, the \textbf{Non-Uniform} planner provides a distinct advantage over the \textbf{Uniform} planner, consistently delivering the shortest makespan. This performance gain is achieved by leveraging more powerful workers, presenting a clear trade-off between execution time and cost. The impact of our optimizations is most evident with this planner; its optimized version achieves a makespan over \textbf{50\%} shorter while consuming \textbf{45\%} fewer resources.
+
+For use cases prioritizing maximum speed, the \textbf{Non-Uniform} planner provides a distinct advantage over the \textbf{Uniform} planner, consistently delivering the shortest makespan. This performance gain is achieved by leveraging more powerful workers, presenting a clear trade-off between execution time and cost. The impact of our optimizations is most evident with this planner; its optimized version achieves a makespan \textbf{27.02\%} shorter while consuming \textbf{18.94\%} fewer resources than its non-optimized counterpart.
 
 The \textbf{SLA} parameter, specified as a \textbf{percentile}, was also validated as a practical parameter for managing user expectations. Our lightweight, SLA-driven predictions provided reliable results without the computational overhead of complex models, often used in other solutions~\cite{cose,orion,jolteon,predictiveadaptive}, enabling a path toward future dynamic scheduling.
 
@@ -661,7 +661,7 @@ While effective, WUKONG relies on \textbf{"one-step scheduling"}, making decisio
 
 This work explored a novel scheduling approach for serverless workflows, leveraging historical task metrics to \textbf{reduce makespan} and \textbf{improve resource efficiency}. We designed and evaluated a decentralized workflow engine integrating predictive planning with global knowledge of workflow structure.
 
-Evaluation across multiple workflows showed that our planners consistently outperformed \textbf{WUKONG}. The optimized \textbf{Non-Uniform} planner achieved the shortest makespan (approximately \textbf{63\% faster} than optimized WUKONG) while the \textbf{Uniform} planner proved to be the most resource-efficient, consuming about \textbf{36\% fewer GB-seconds}. These improvements stem from effective task co-location strategies and the proposed \textbf{pre-warming} and \textbf{pre-loading} optimizations, which reduced both worker startup delays and data waiting times. 
+Evaluation across multiple workflows showed that our planners consistently outperformed \textbf{WUKONG}. The optimized \textbf{Non-Uniform} planner achieved the shortest makespan (approximately \textbf{41.79\% faster} than optimized WUKONG) while the \textbf{Uniform} planner proved to be the most resource-efficient, consuming about \textbf{39.3\% fewer GB-seconds}. These improvements stem from effective task co-location strategies and the proposed \textbf{pre-warming} and \textbf{pre-loading} optimizations, which reduced both worker startup delays and data waiting times. 
 
 The solution's modular architecture, separating \textbf{prediction}, \textbf{planning}, and \textbf{execution} layers, provides a solid foundation for future research and is available at \textit{https://github.com/diogojesusdev/octoflows}.
 
