@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex paper_short"] 1767623879.39648 "paper_short.aux" "paper_short.bbl" "paper_short" 1767624087.23359 0
+["bibtex paper_short"] 1767623879.39648 "paper_short.aux" "paper_short.bbl" "paper_short" 1767624667.9896 0
   "./references.bib" 1763041288 26804 3cd5739f01c8c35634eaa1bd039d945d ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst" 1440622569 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "paper_short.aux" 1767624086 7313 c1f07a380986763b21398c068a60060e "pdflatex"
+  "paper_short.aux" 1767624667 7313 c1f07a380986763b21398c068a60060e "pdflatex"
   (generated)
   "paper_short.bbl"
   "paper_short.blg"
   (rewritten before read)
-["pdflatex"] 1767624085.10237 "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" "paper_short.pdf" "paper_short" 1767624087.23432 0
+["pdflatex"] 1767624665.78372 "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" "paper_short.pdf" "paper_short" 1767624667.99033 0
   "C:/Users/dijes/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1759398184 82507 a9eef8696c92627b87e9975edea03b2a ""
   "C:/Users/dijes/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1757504112 24225046 38d4591ba2ff146cd60fb2b4577dd929 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc" 1458473887 4993 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -105,7 +105,7 @@
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/dijes/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1700127522 55487 80a65caedd3722f4c20a14a69e785d8f ""
   "IEEEtran.cls" 1758995741 281957 5b2e4fa15b0f7eabb840ebf67df4c0f7 ""
-  "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" 1767624084 84722 6dcc9a9865a02b006da7edce878c4912 ""
+  "c:/Users/dijes/Desktop/Current/PG/Tecnico/_A2/TESE/DgJ_MEIC_paper_short/paper_short.tex" 1767624665 84959 5af733d3444a4abb0c704eeca12ffdbf ""
   "figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png" 1767619891 86964 35f7b61a52607152636d1ddc75f3cbc0 ""
   "figures/eval/2_metrics/makespan dist.png" 1767619891 62614 d2c8111106678c4252bdb9e63057d965 ""
   "figures/eval/3_opts/time breakdown.png" 1767619891 39068 8a6499e6e81c0bd3bcba1d5c1ae5b4b0 ""
@@ -113,9 +113,9 @@
   "figures/eval/4_res_usage/resources compare.png" 1767619891 41468 bdc45a0bcc41b55a5f09b3fa8c64c352 ""
   "figures/solution_distributedarchintegrated.png" 1763395520 172084 b3c2f67fc5b43a67bb969a14a73b6489 ""
   "figures/solution_workflowinstanceexample.png" 1763038680 146989 0892efe428e3ff909eaaaaa67b774e9e ""
-  "paper_short.aux" 1767624086 7313 c1f07a380986763b21398c068a60060e "pdflatex"
+  "paper_short.aux" 1767624667 7313 c1f07a380986763b21398c068a60060e "pdflatex"
   "paper_short.bbl" 1767623879 8329 49401bd847a4f4c39cc77b10267db9b0 "bibtex paper_short"
-  "paper_short.tex" 1767624084 84722 6dcc9a9865a02b006da7edce878c4912 ""
+  "paper_short.tex" 1767624665 84959 5af733d3444a4abb0c704eeca12ffdbf ""
   (generated)
   "paper_short.aux"
   "paper_short.log"

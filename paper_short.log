@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.9.10)  5 JAN 2026 14:41
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.9.10)  5 JAN 2026 14:51
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -345,30 +345,30 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: float package is loaded.
 Package caption Info: End \AtBeginDocument code.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 72.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 86.
  (C:\Users\dijes\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 72.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 86.
  (C:\Users\dijes\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 87.
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 101.
  (C:\Users\dijes\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 ) (C:\Users\dijes\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty
 File: lstlang1.sty 2023/02/27 1.9 listings language file
 )
 LaTeX Font Info:    Font shape `OT1/pcr/m/it' in size <8> not available
-(Font)              Font shape `OT1/pcr/m/sl' tried instead on input line 90.
+(Font)              Font shape `OT1/pcr/m/sl' tried instead on input line 104.
  [1{C:/Users/dijes/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-<figures/solution_distributedarchintegrated.png, id=13, 1173.63469pt x 627.09282pt>
+<figures/solution_distributedarchintegrated.png, id=11, 1173.63469pt x 627.09282pt>
 File: figures/solution_distributedarchintegrated.png Graphic file (type png)
 <use figures/solution_distributedarchintegrated.png>
-Package pdftex.def Info: figures/solution_distributedarchintegrated.png  used on input line 145.
+Package pdftex.def Info: figures/solution_distributedarchintegrated.png  used on input line 159.
 (pdftex.def)             Requested size: 361.19843pt x 192.99017pt.
 
 
@@ -378,7 +378,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/solution_workflowinstanceexample.png, id=22, 855.94781pt x 624.08156pt>
 File: figures/solution_workflowinstanceexample.png Graphic file (type png)
 <use figures/solution_workflowinstanceexample.png>
-Package pdftex.def Info: figures/solution_workflowinstanceexample.png  used on input line 376.
+Package pdftex.def Info: figures/solution_workflowinstanceexample.png  used on input line 390.
 (pdftex.def)             Requested size: 294.12378pt x 214.4418pt.
 
 
@@ -388,15 +388,15 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png, id=37, 903.375pt x 552.0625pt>
 File: figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png Graphic file (type png)
 <use figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png>
-Package pdftex.def Info: figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png  used on input line 489.
+Package pdftex.def Info: figures/eval/1_predictions/prediction_accuracy_by_sla_and_fullfilment.png  used on input line 503.
 (pdftex.def)             Requested size: 252.0pt x 153.9952pt.
 <figures/eval/2_metrics/makespan dist.png, id=38, 722.7pt x 501.875pt>
 File: figures/eval/2_metrics/makespan dist.png Graphic file (type png)
 <use figures/eval/2_metrics/makespan dist.png>
-Package pdftex.def Info: figures/eval/2_metrics/makespan dist.png  used on input line 500.
+Package pdftex.def Info: figures/eval/2_metrics/makespan dist.png  used on input line 514.
 (pdftex.def)             Requested size: 277.20154pt x 192.49878pt.
 
-Overfull \hbox (25.20154pt too wide) in paragraph at lines 500--501
+Overfull \hbox (25.20154pt too wide) in paragraph at lines 514--515
  [][] 
  []
 
@@ -404,17 +404,17 @@ Overfull \hbox (25.20154pt too wide) in paragraph at lines 500--501
 <figures/eval/3_opts/time breakdown.png, id=45, 602.25pt x 501.875pt>
 File: figures/eval/3_opts/time breakdown.png Graphic file (type png)
 <use figures/eval/3_opts/time breakdown.png>
-Package pdftex.def Info: figures/eval/3_opts/time breakdown.png  used on input line 513.
+Package pdftex.def Info: figures/eval/3_opts/time breakdown.png  used on input line 527.
 (pdftex.def)             Requested size: 257.04108pt x 214.20917pt.
 
-Overfull \hbox (5.04108pt too wide) in paragraph at lines 513--514
+Overfull \hbox (5.04108pt too wide) in paragraph at lines 527--528
  [][] 
  []
 
 <figures/eval/4_res_usage/makespan compare.png, id=46, 722.7pt x 652.4375pt>
 File: figures/eval/4_res_usage/makespan compare.png Graphic file (type png)
 <use figures/eval/4_res_usage/makespan compare.png>
-Package pdftex.def Info: figures/eval/4_res_usage/makespan compare.png  used on input line 524.
+Package pdftex.def Info: figures/eval/4_res_usage/makespan compare.png  used on input line 538.
 (pdftex.def)             Requested size: 252.0pt x 227.50038pt.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
@@ -422,13 +422,13 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/eval/4_res_usage/resources compare.png, id=47, 722.7pt x 652.4375pt>
 File: figures/eval/4_res_usage/resources compare.png Graphic file (type png)
 <use figures/eval/4_res_usage/resources compare.png>
-Package pdftex.def Info: figures/eval/4_res_usage/resources compare.png  used on input line 531.
+Package pdftex.def Info: figures/eval/4_res_usage/resources compare.png  used on input line 545.
 (pdftex.def)             Requested size: 252.0pt x 227.50038pt.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 [8 <./figures/eval/3_opts/time breakdown.png> <./figures/eval/4_res_usage/makespan compare.png> <./figures/eval/4_res_usage/resources compare.png>]
-LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 569.
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 583.
  (C:\Users\dijes\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 ) [9] (paper_short.bbl)
@@ -450,15 +450,15 @@ L3 programming layer <2024-01-04>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 8113 strings out of 474486
- 131235 string characters out of 5743755
- 1987542 words of memory out of 5000000
- 30308 multiletter control sequences out of 15000+600000
+ 8115 strings out of 474486
+ 131252 string characters out of 5743755
+ 2001542 words of memory out of 5000000
+ 30310 multiletter control sequences out of 15000+600000
  604541 words of font info for 124 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 57i,10n,65p,1595b,1843s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,10n,65p,1595b,1835s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrb8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrro8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/dijes/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on paper_short.pdf (10 pages, 563646 bytes).
+Output written on paper_short.pdf (10 pages, 563992 bytes).
 PDF statistics:
  116 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
