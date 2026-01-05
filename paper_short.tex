@@ -136,7 +136,7 @@ We will now present our solution architecture overview, highlighting the core la
 
 Figure~\ref{fig:solution_architecture} shows the overall architecture and logical flow of our decentralized serverless workflow execution engine, which is organized into 3 high-level layers. The upper part of the figure represents the components that run on the user's machine, while the lower part represents the components that run outside the user's machine.
 
-After the user writes its workflow in Python, as demonstrated in Section \ref{ss:workflow_definition_language}, it can then specify a planning algorithm, which will run locally to generate a static workflow plan, defining a task-to-worker mapping and other task-level optimization hints for FaaS workers. Once the plan is created, the client launches the initial workers for the root tasks, kicking off workflow execution. The user program then waits for a storage notification indicating workflow completion, when it finally retrieves the result from storage.
+After the user writes their workflow in Python, as demonstrated in Section \ref{ss:workflow_definition_language}, they can then specify a planning algorithm, which will run locally to generate a static workflow plan, defining a task-to-worker mapping and other task-level optimization hints for FaaS workers. Once the plan is created, the client program launches the initial workers for the root tasks, kicking off workflow execution. The user program then waits for a storage notification indicating workflow completion, when it finally retrieves the result from storage.
 
 The following sections should provide a deeper understanding of each layer as well as how the user interacts with the system.
 
@@ -459,7 +459,9 @@ To address these questions, we collected a comprehensive set of metrics, includi
 
 \subsection{Experimental Setup}
 
-To evaluate our proposed solution, we deployed the FaaS emulator from Section~\ref{ss:faas_emulator} on \textbf{two} machines running Ubuntu 22.04 LTS, each with dual Intel Xeon Gold 5320 CPUs. Experiments ran inside virtual machines (24 cores, 32GB RAM each). Both \textit{Metadata Storage} and \textit{Intermediate Storage} were deployed as Redis Docker containers on one machine, which was also used as the client. Each machine ran a FaaS gateway instance, receiving execution requests and managing local Docker containers.
+To evaluate our proposed solution, we deployed the FaaS emulator from Section~\ref{ss:faas_emulator} on \textbf{two} machines running Ubuntu 22.04 LTS, each with dual Intel Xeon Gold 5320 CPUs. Experiments ran inside virtual machines (24 cores, 32GB RAM each). Both \textit{Metadata Storage} and \textit{Intermediate Storage} were deployed as Redis Docker containers on one machine, which was also used as the client. Each machine ran a FaaS gateway instance, receiving execution requests and managing local Docker containers. 
+
+To ensure balanced resource utilization across these gateways, we implemented a specific routing strategy. When the client initiates a workflow, it distributes requests across all available gateway addresses using consistent hashing based on the target worker ID (or random selection for generic tasks). This ensures the computational load is shared between the two nodes. Conversely, when a worker invokes a downstream task, we prioritize locality by routing to the local gateway, only targeting a remote gateway if strictly required (e.g., to benefit from a prior \textit{pre-warm}).
 
 The workflows used to test our system were the following:
 
@@ -495,7 +497,7 @@ Figure~\ref{fig:predictions_accuracy_by_sla_and_fullfilment} shows the predictio
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\columnwidth]{figures/eval/2_metrics/makespan dist.png}
+\includegraphics[width=1.1\columnwidth]{figures/eval/2_metrics/makespan dist.png}
 \caption{\textit{Makespan} distribution across all planners}
 \label{fig:makespan_dist}
 \end{figure}
@@ -508,7 +510,7 @@ The observed gap between optimized and non-optimized versions of our planners fu
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\columnwidth]{figures/eval/3_opts/time breakdown.png}
+\includegraphics[width=1.02\columnwidth]{figures/eval/3_opts/time breakdown.png}
 \caption{Time breakdown analysis}
 \label{fig:time_breakdown_analysis}
 \end{figure}
@@ -533,15 +535,13 @@ Figure~\ref{fig:time_breakdown_analysis} highlights the effect of our optimizati
 
 For context, \textbf{GB-seconds} is a commonly used billing metric in serverless platforms, including AWS Lambda~\footnote{\url{https://aws.amazon.com/lambda/pricing/}}, calculated as the product of allocated memory (GB) and execution duration (seconds). Figures~\ref{fig:makespan_comparison} and~\ref{fig:resources_comparison} summarize the trade-off between execution speed and resource consumption across all tested planners. The optimized \textbf{Non-Uniform} planner achieved a \textbf{27.02\% faster makespan} and consumed \textbf{18.94\% less resources} than its non-optimized counterpart, making it the best performer overall. The optimized Uniform planner was \textbf{19.86\% faster} than its non-optimized version while consuming \textbf{19.01\%} less resources.
 
-Comparing to \textbf{WUKONG}, both versions were less efficient, with the optimized version being \textbf{11.65\% faster} and \textbf{18.78\% less resource-intensive} than its baseline, but still \textbf{3.48\% slower} and consuming \textbf{28.44\%} more resources than our \textbf{Uniform} planner.
+Comparing to \textbf{WUKONG}, both its versions were less efficient, with the optimized version being \textbf{11.65\% faster} and \textbf{18.78\% less resource-intensive} than its baseline, but still \textbf{29.20\% slower} and consuming \textbf{64.73\%} more resources than our optimized \textbf{Uniform} planner.
 
 \subsection{Summary}
 
 Overall, our results conclusively demonstrate that the proposed \textbf{Uniform} and \textbf{Non-Uniform} planners outperform the \textbf{WUKONG} model in both execution speed and resource efficiency.
 
 The \textbf{Uniform} planner establishes itself as the most cost-effective approach. It not only achieves the lowest median resource usage (in GB-seconds) among all tested configurations but also executes workflows faster than both the baseline and optimized versions of \textbf{WUKONG}. This highlights a key weakness in \textbf{WUKONG}'s scheduling strategy, where its handling of fan-outs leads to excessive worker startup and synchronization overhead, inflating both runtime and resource consumption in most scenarios.
-
-For use cases prioritizing maximum speed, the \textbf{Non-Uniform} planner provides a distinct advantage over the \textbf{Uniform} planner, consistently delivering the shortest makespan. This performance gain is achieved by leveraging more powerful workers, presenting a clear trade-off between execution time and cost. The impact of our optimizations is most evident with this planner; its optimized version achieves a makespan over \textbf{50\%} shorter while consuming \textbf{45\%} fewer resources.
 
 For use cases prioritizing maximum speed, the \textbf{Non-Uniform} planner provides a distinct advantage over the \textbf{Uniform} planner, consistently delivering the shortest makespan. This performance gain is achieved by leveraging more powerful workers, presenting a clear trade-off between execution time and cost. The impact of our optimizations is most evident with this planner; its optimized version achieves a makespan \textbf{27.02\%} shorter while consuming \textbf{18.94\%} fewer resources than its non-optimized counterpart.
 
